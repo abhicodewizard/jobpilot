@@ -61,7 +61,7 @@ def check(job, cfg):
         if not re.search(r"\b(fresher|junior|jr|intern|trainee|entry)\b", title, re.I):
             return False, "Experience pata nahi"
     desc = job.get("description", "").lower()
-    if len(desc) > 200:
+    if len(desc) > 200 and cfg.get("skills"):
         hits = [s for s in cfg.get("skills", []) if re.search(rf"(?<!\w){re.escape(s.lower())}(?!\w)", desc)]
         if len(hits) < 2:
             return False, "Resume ki skills match nahi"

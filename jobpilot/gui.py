@@ -13,9 +13,9 @@ import threading
 import urllib.parse
 import yaml
 
-from . import browser_link, contacts, filters, linkedin_auth, linkedin_post, matcher, resume, sources, tracker, ux
+from . import browser_link, contacts, filters, linkedin_auth, linkedin_post, matcher, resume, sources, stats, tracker, ux
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import ROOT_DIR
 CONFIG_PATH = os.path.join(ROOT_DIR, "config.yaml")
 RESUMES_DIR = os.path.join(ROOT_DIR, "data", "resumes")
 PORT = 8766
@@ -28,7 +28,7 @@ def _sync_registry_env():
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as k:
                 for name in ("GEMINI_API_KEY", "PIXABAY_API_KEY", "NVIDIA_API_KEY",
-                             "LINKEDIN_ACCESS_TOKEN"):
+                             "LINKEDIN_ACCESS_TOKEN", "JSEARCH_API_KEY"):
                     if not os.environ.get(name):
                         try:
                             val, _ = winreg.QueryValueEx(k, name)
@@ -55,7 +55,8 @@ def load_cfg():
     if os.path.exists(CONFIG_PATH):
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
             return yaml.safe_load(f) or {}
-    return {}
+    return {"roles": "Data Analyst, MIS Executive, Junior Data Analyst", "experience_years": 0,
+            "location": "India", "min_match_score": 60}
 
 
 def save_cfg(updates):
@@ -797,6 +798,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": True, "name": linkedin_post.account().get("name", "Aapke")})
             except Exception as e:
                 self._json({"ok": False, "error": str(e)})
+        elif path == "/api/stats":
+            self._json(stats.summary(tracker.load_jobs()))
         elif path == "/api/latest-post":
             self._json(linkedin_post.load_latest_post() or {})
         elif path == "/api/post-media":
@@ -928,8 +931,11 @@ class Handler(BaseHTTPRequestHandler):
                 if enabled:
                     bat = os.path.join(ROOT_DIR, "daily_post.cmd")
                     pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+                    cmd = f'"{pyw}" -m jobpilot.daily_post'
+                    if getattr(sys, "frozen", False):
+                        cmd = f'"{sys.executable}" --daily-post'
                     with open(bat, "w", encoding="utf-8") as f:
-                        f.write(f'@echo off\ncd /d "{ROOT_DIR}"\n"{pyw}" -m jobpilot.daily_post\n')
+                        f.write(f'@echo off\ncd /d "{ROOT_DIR}"\nstart "" {cmd}\n')
                     r = subprocess.run(["schtasks", "/Create", "/TN", "JobPilotDailyPost", "/SC", "DAILY",
                                         "/ST", ptime, "/TR", f'"{bat}"', "/F"], capture_output=True)
                     msg = f"Daily post scheduled at {ptime}" if r.returncode == 0 else "Schedule fail hua"

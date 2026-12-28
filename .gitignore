@@ -5,5 +5,13 @@ data/
 *.pdf
 *.docx
 *.log
+*.exe
+*.spec
+build/
+dist/
+screenshots/
+daily_post.cmd
+jobpilot_v10.ico
+.github/
 .env
 config.yaml

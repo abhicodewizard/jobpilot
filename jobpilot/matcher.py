@@ -15,7 +15,7 @@ def score_jobs(cfg, resume_text, jobs):
     for start in range(0, len(jobs), 20):
         batch = jobs[start:start + 20]
         compact = [{"i": i, "title": j["title"], "company": j["company"], "location": j["location"],
-                    "desc": j.get("description", "")[:1200]} for i, j in enumerate(batch)]
+                    "desc": j.get("description", "")[:2500]} for i, j in enumerate(batch)]
         usr = (
             f"Target Roles: {cfg.get('roles')}\nExperience: {cfg.get('experience_years')} years\n"
             f"Candidate Resume:\n{resume_text[:6000]}\n\nJobs:\n{json.dumps(compact, ensure_ascii=False)}\n\n"

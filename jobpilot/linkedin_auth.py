@@ -5,8 +5,9 @@ import secrets
 import time
 import urllib.parse
 import requests
+from .paths import ROOT_DIR
 
-PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "linkedin_auth.json")
+PATH = os.path.join(ROOT_DIR, "data", "linkedin_auth.json")
 REDIRECT = "http://localhost:8766/linkedin/callback"
 _state = None
 

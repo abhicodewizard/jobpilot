@@ -4,6 +4,8 @@ body.dark{color-scheme:dark;--bg:#2a3139;--surface:#1a1f25;--subtle:#222931;--bo
 body.dark .seg button.active,body.dark .job-row.selected{background:#25364d;color:var(--ink)}
 body.dark .jr-score.high{color:#6fd08f}.hr-link a{color:var(--accent)}body.dark .toast{color:#111}
 textarea,select{background:var(--surface);color:var(--ink)}
+#stats{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;padding:6px 20px;font-size:13px;background:var(--surface);border-bottom:1px solid var(--border)}
+#stats span{display:inline-flex;gap:4px;align-items:flex-end}#stats i{width:12px;background:var(--accent)}
 html,body{max-width:100%;overflow-x:hidden}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--surface);padding:8px;z-index:30}
 .brand{cursor:pointer}#menuBtn{display:none}
@@ -73,6 +75,18 @@ el('liOff').onclick = async () => {
 };
 window.addEventListener('focus', liRefresh);
 el('viewPostBtn').addEventListener('click', liRefresh);
+const bar = document.createElement('div');
+bar.id = 'stats';
+document.querySelector('.workspace').before(bar);
+async function loadStats() {
+  const s = await api('/api/stats');
+  const max = Math.max(1, ...s.weeks);
+  const bars = s.weeks.map((n, i) => `<span title="${i === 3 ? 'Is hafte' : (3 - i) + ' hafte pehle'}: ${n}"><i style="height:${2 + 22 * n / max}px"></i>${n}</span>`).join('');
+  bar.innerHTML = `<b>Applied: ${s.applied}</b><b>Response rate: ${s.rate}% (${s.responded})</b><span>Pichhle 4 hafte:</span>${bars}`;
+}
+const statusSave = updateSelectedStatus;
+updateSelectedStatus = async function (...a) { await statusSave(...a); loadStats(); };
+loadStats();
 const baseSave = saveAndSearch;
 saveAndSearch = async function () {
   const bad = ['cfg_roles', 'cfg_loc'].map(i => document.getElementById(i)).filter(e => { e.classList.toggle('bad', !e.value.trim()); return !e.value.trim(); });

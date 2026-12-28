@@ -6,7 +6,7 @@ import requests
 from .resume import gemini_json
 from . import linkedin_auth
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import ROOT_DIR
 POSTS_DIR = os.path.join(ROOT_DIR, "data", "linkedin_posts")
 LATEST_POST_JSON = os.path.join(POSTS_DIR, "latest_post.json")
 

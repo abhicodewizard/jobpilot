@@ -5,7 +5,7 @@ import shutil
 import threading
 from datetime import datetime
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import ROOT_DIR
 JOBS_PATH = os.path.join(ROOT_DIR, "data", "jobs.json")
 
 
@@ -74,6 +74,8 @@ def _update_job(job_id, **fields):
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     for j in jobs:
         if j["id"] == job_id:
+            if fields.get("status") == "Applied" and not j.get("applied_at"):
+                j["applied_at"] = now
             j.update(fields)
             j["updated_at"] = now
             save_jobs(jobs)

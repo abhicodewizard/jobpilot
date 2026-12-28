@@ -137,6 +137,8 @@ def collect_jobs(cfg):
         tasks = [pool.submit(fetch_remotive, role, 20) for role in roles[:5]]
         tasks += [pool.submit(fetch_remoteok, 100), pool.submit(fetch_arbeitnow, 100)]
         jobs = [j for t in tasks for j in t.result()]
+    from . import jsearch
+    jobs += jsearch.fetch_india(roles)
     if not jobs:
         raise RuntimeError("Job sites se connect nahi ho paya. Internet check karke dobara try karein")
     unique = {j["id"]: j for j in jobs if j["title"] and filters.check(j, cfg)[0]}
